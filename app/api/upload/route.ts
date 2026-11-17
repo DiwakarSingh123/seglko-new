@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server';
 import { v2 as cloudinary } from 'cloudinary';
 
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: '100mb',
+    },
+  },
+};
+
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -25,15 +33,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'No image provided' }, { status: 400 });
     }
 
+    const isVideo = image.startsWith('data:video/');
+
     const result = await cloudinary.uploader.upload(image, {
       folder,
       resource_type: 'auto',
-      transformation: [{ quality: 'auto', fetch_format: 'auto' }],
+      ...(isVideo ? {} : { transformation: [{ quality: 'auto', fetch_format: 'auto' }] }),
     });
 
     return NextResponse.json({
       url: result.secure_url,
       publicId: result.public_id,
+      mediaType: isVideo ? 'video' : 'image',
     }, { headers: corsHeaders });
 
   } catch (error) {

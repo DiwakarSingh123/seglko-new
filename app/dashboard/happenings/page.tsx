@@ -371,12 +371,12 @@ export default function HappeningsPage() {
             <p className="mt-1 text-xs">Choose another category or add a new item.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full min-w-[600px]">
+        <div className="w-full">
+          <table className="w-full">
             <thead className="bg-slate-50/70">
               <tr className="border-b border-slate-100">
                   {["Item", "Category", "Date", ""].map((heading, i) => (
-                  <th key={heading} className={`px-5 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider${i === 3 ? ' sticky right-0 bg-slate-50' : ''}`}>
+                  <th key={heading} className={`px-4 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider`}>
                     {heading}
                   </th>
                 ))}
@@ -405,7 +405,7 @@ export default function HappeningsPage() {
                     <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600">{item.category}</span>
                   </td>
                   <td className="px-5 py-3.5 text-sm text-slate-400">{item.date}</td>
-                  <td className="px-5 py-3.5 text-right sticky right-0 bg-white">
+                  <td className="px-4 py-3.5 text-right">
                     <div className="flex justify-end gap-1.5">
                       <button onClick={() => openEdit(item)} className="h-8 w-8 flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100">
                         <span className="material-symbols-outlined text-sm">edit</span>
@@ -419,7 +419,7 @@ export default function HappeningsPage() {
               ))}
             </tbody>
           </table>
-          </div>
+        </div>
         )}
       </div>
     </div>

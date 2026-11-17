@@ -31,6 +31,7 @@ import JobApplicationPage from './pages/JobApplicationPage'
 import InstitutionsPage from './pages/InstitutionsPage'
 import CareersPage from './pages/CareersPage'
 import EventDetailPage from './pages/EventDetailPage'
+import SocialMediaPage from './pages/SocialMediaPage'
 import Footer from './components/Footer'
 import Chatbot from './components/Chatbot'
 import NoPaperPopup from './components/NoPaperPopup'
@@ -87,6 +88,7 @@ function App() {
         <Route path="/careers/apply" element={<JobApplicationPage />} />
         <Route path="/events/:slug" element={<EventDetailPage />} />
         <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+        <Route path="/social-media" element={<SocialMediaPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/admin" element={<AdminRedirect />} />
         <Route path="/admin/*" element={<AdminRedirect />} />

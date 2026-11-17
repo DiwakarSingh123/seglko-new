@@ -61,6 +61,7 @@ const gallerySchema = new mongoose.Schema({
   publicId: String,
   description: String,
   date: String,
+  mediaType: { type: String, default: 'image' }, // 'image' | 'video'
 }, { timestamps: true });
 
 // ── Institution ────────────────────────────────────────────

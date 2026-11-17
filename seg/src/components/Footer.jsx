@@ -103,6 +103,7 @@ const footerGroups = [
       { label: 'Events', path: '/explore-more' },
       { label: 'News & Media', path: '/student-notice' },
       { label: 'Student Support', path: '/student-notice' },
+      { label: 'Social Media', path: '/social-media' },
     ],
   },
   {
