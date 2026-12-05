@@ -5,12 +5,15 @@
   var defaultInstitution = (scriptEl && scriptEl.getAttribute('data-institution')) || '';
   var apiBase = (scriptEl && scriptEl.getAttribute('data-api-base')) || '';
 
+  var path = (window.location.pathname || '').toLowerCase();
+  var host = (window.location.hostname || '').toLowerCase();
+  var isSsitm = path.indexOf('/ssitm') !== -1 || host.indexOf('ssitm') !== -1 || defaultInstitution.indexOf('SSITM') !== -1;
+  var isSitm = path.indexOf('/sitm') !== -1 || host.indexOf('sitm') !== -1 || defaultInstitution.indexOf('SITM') !== -1;
+
   if (!defaultInstitution) {
-    var path = (window.location.pathname || '').toLowerCase();
-    var host = (window.location.hostname || '').toLowerCase();
-    if (path.indexOf('/ssitm') !== -1 || host.indexOf('ssitm') !== -1) {
+    if (isSsitm) {
       defaultInstitution = 'SSITM (Shivdan Singh Institute of Technology & Management)';
-    } else if (path.indexOf('/sitm') !== -1 || host.indexOf('sitm') !== -1) {
+    } else if (isSitm) {
       defaultInstitution = 'SITM (Saroj Institute of Technology & Management)';
     } else {
       defaultInstitution = 'SEGLKO (Saroj Educational Group)';
@@ -19,15 +22,11 @@
 
   var style = document.createElement('style');
   style.textContent = [
-    '#seg-deg-pop-overlay{position:fixed;inset:0;background:rgba(10,20,45,0.55);backdrop-filter:blur(3px);z-index:99995;display:none;align-items:center;justify-content:center;padding:16px;font-family:"DM Sans","Outfit",Arial,sans-serif;}',
-    '#seg-deg-pop-card{position:relative;background:linear-gradient(145deg,#0f2850 0%,#1041c6 100%);color:#fff;border-radius:16px;padding:28px 26px 24px;max-width:460px;width:100%;border:2px solid #ffbe23;box-shadow:0 24px 60px rgba(0,0,0,0.4);text-align:center;}',
-    '#seg-deg-pop-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:20px;width:30px;height:30px;border-radius:8px;cursor:pointer;line-height:1;}',
-    '.seg-deg-pbadge{display:inline-block;background:#ffbe23;color:#0f2850;font-size:11px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:0.6px;margin-bottom:12px;}',
-    '.seg-deg-ptitle{margin:0 0 10px;font-size:22px;font-weight:700;color:#fff;}',
-    '.seg-deg-pdesc{margin:0 0 20px;font-size:14px;line-height:1.55;color:#e2e8f0;}',
-    '.seg-deg-pactions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}',
-    '.seg-deg-papply{background:#ffbe23;color:#0f2850;border:none;border-radius:8px;padding:11px 22px;font-size:14px;font-weight:800;cursor:pointer;}',
-    '.seg-deg-plater{background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;}',
+    '.seg-nav-marksheet-btn{background:#1041c6;color:#fff !important;border:none;border-radius:6px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;line-height:1.2;transition:background 0.2s,transform 0.15s;margin-left:8px;display:inline-flex;align-items:center;justify-content:center;}',
+    '.seg-nav-marksheet-btn:hover{background:#0b3199;transform:translateY(-1px);}',
+    '.seg-nav-marksheet-btn--ssitm{background:#ea580c;}',
+    '.seg-nav-marksheet-btn--ssitm:hover{background:#c2410c;}',
+    '.seg-nav-marksheet-btn--mobile{width:100%;margin:8px 0 0 0;padding:10px 14px;}',
     '#seg-deg-overlay{position:fixed;inset:0;background:rgba(10,20,45,0.72);backdrop-filter:blur(4px);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;}',
     '#seg-deg-modal{background:#fff;border-radius:14px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.32);font-family:"DM Sans","Outfit",Arial,sans-serif;color:#1e293b;}',
     '.seg-deg-mhead{background:linear-gradient(135deg,#0f2850 0%,#1041c6 100%);color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;border-radius:14px 14px 0 0;}',
@@ -79,18 +78,6 @@
   var root = document.createElement('div');
   root.id = 'seg-deg-root';
   root.innerHTML = [
-    '<div id="seg-deg-pop-overlay">',
-    '  <div id="seg-deg-pop-card">',
-    '    <button type="button" id="seg-deg-pop-close" aria-label="Close notification">×</button>',
-    '    <div class="seg-deg-pbadge">🎓 DEGREE &amp; MARKSHEET PORTAL</div>',
-    '    <h3 class="seg-deg-ptitle">Apply for Your Degree &amp; Marksheet</h3>',
-    '    <p class="seg-deg-pdesc">Students &amp; Alumni can now apply online for their Degree Certificate and Marksheet delivery. Keep your <strong>Aadhar Card</strong> and <strong>Admission details</strong> ready for verification.</p>',
-    '    <div class="seg-deg-pactions">',
-    '      <button type="button" class="seg-deg-papply" id="seg-deg-pop-apply">Apply Now →</button>',
-    '      <button type="button" class="seg-deg-plater" id="seg-deg-pop-later">Later</button>',
-    '    </div>',
-    '  </div>',
-    '</div>',
     '<div id="seg-deg-overlay">',
     '  <div id="seg-deg-modal">',
     '    <div class="seg-deg-mhead">',
@@ -139,12 +126,68 @@
     '</div>'
   ].join('');
 
+  var openModalFn = null;
+
+  function injectNavbarButton() {
+    var navs = document.querySelectorAll('header nav, nav');
+    for (var i = 0; i < navs.length; i++) {
+      var nav = navs[i];
+      if (!nav || nav.querySelector('.seg-nav-marksheet-btn')) continue;
+
+      // Shift SITM navbar to the right side to adjust for the extra button
+      if (isSitm) {
+        nav.style.marginLeft = 'auto';
+        nav.style.justifyContent = 'flex-end';
+        var headerRow = nav.parentElement;
+        if (headerRow) {
+          headerRow.style.maxWidth = '100%';
+          headerRow.style.justifyContent = 'space-between';
+          headerRow.style.gap = '12px';
+        }
+      }
+
+      // Find the Contact / Contact Us link inside this nav
+      var links = nav.querySelectorAll('a');
+      var contactLink = null;
+      for (var j = 0; j < links.length; j++) {
+        var href = (links[j].getAttribute('href') || '').toLowerCase();
+        var txt = (links[j].textContent || '').trim().toLowerCase();
+        if (href.indexOf('contact') !== -1 || txt === 'contact' || txt === 'contact us' || txt === 'contacts') {
+          contactLink = links[j];
+        }
+      }
+
+      if (!contactLink) continue;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Apply for Marksheet';
+      btn.className = 'seg-nav-marksheet-btn' + (isSsitm ? ' seg-nav-marksheet-btn--ssitm' : '');
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (openModalFn) openModalFn();
+      });
+
+      // Insert after contactLink (or its wrapper div/li if wrapped)
+      var targetNode = contactLink;
+      if (contactLink.parentElement && contactLink.parentElement !== nav &&
+          (contactLink.parentElement.tagName === 'DIV' || contactLink.parentElement.tagName === 'LI')) {
+        targetNode = contactLink.parentElement;
+      }
+
+      if (targetNode.parentElement) {
+        targetNode.parentElement.insertBefore(btn, targetNode.nextSibling);
+      } else {
+        nav.appendChild(btn);
+      }
+    }
+  }
+
   function mount() {
     if (!document.body) return;
     document.body.appendChild(root);
 
-    var popOverlay = document.getElementById('seg-deg-pop-overlay');
-    var popCard = document.getElementById('seg-deg-pop-card');
     var overlay = document.getElementById('seg-deg-overlay');
     var formEl = document.getElementById('seg-deg-form');
     var errEl = document.getElementById('seg-deg-err');
@@ -153,16 +196,10 @@
     var aadharInput = document.getElementById('seg-deg-aadhar');
     var submitBtn = document.getElementById('seg-deg-submit-btn');
 
-    function showNotification() {
-      popOverlay.style.display = 'flex';
-    }
-    function hideNotification() {
-      popOverlay.style.display = 'none';
-    }
-    function openModal() {
-      hideNotification();
+    openModalFn = function () {
       overlay.style.display = 'flex';
-    }
+    };
+
     function closeModal() {
       overlay.style.display = 'none';
       errEl.style.display = 'none';
@@ -170,16 +207,6 @@
       formEl.style.display = 'flex';
       formEl.reset();
     }
-
-    document.getElementById('seg-deg-pop-apply').addEventListener('click', openModal);
-    document.getElementById('seg-deg-pop-close').addEventListener('click', hideNotification);
-    document.getElementById('seg-deg-pop-later').addEventListener('click', hideNotification);
-    popOverlay.addEventListener('click', function (e) {
-      if (e.target === popOverlay) hideNotification();
-    });
-    popCard.addEventListener('click', function (e) {
-      e.stopPropagation();
-    });
 
     document.getElementById('seg-deg-mclose').addEventListener('click', closeModal);
     document.getElementById('seg-deg-cancel-btn').addEventListener('click', closeModal);
@@ -220,16 +247,30 @@
         address: document.getElementById('seg-deg-addr').value.trim()
       };
 
-      fetch(apiBase + '/api/degree-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-        .then(function (res) {
+      function postTo(url) {
+        return fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).then(function (res) {
+          var ct = res.headers.get('content-type') || '';
+          if (ct.indexOf('application/json') === -1) {
+            throw new Error('NOT_JSON_' + res.status);
+          }
           return res.json().then(function (data) {
             if (!res.ok) throw new Error(data.error || 'Submission failed');
             return data;
           });
+        });
+      }
+
+      var primaryUrl = apiBase ? apiBase + '/api/degree-request' : '/api/degree-request';
+      postTo(primaryUrl)
+        .catch(function (err) {
+          if (!apiBase && err && String(err.message || '').indexOf('NOT_JSON_') === 0) {
+            return postTo('https://seglko.org/api/degree-request');
+          }
+          throw err;
         })
         .then(function (data) {
           formEl.style.display = 'none';
@@ -246,8 +287,14 @@
         });
     });
 
-    // Show popup notification 1.5s after page load on SSITM / SITM
-    setTimeout(showNotification, 1500);
+    // Inject navbar button immediately and observe React DOM changes (e.g. mobile menu open)
+    injectNavbarButton();
+    if (window.MutationObserver) {
+      var obs = new MutationObserver(function () {
+        injectNavbarButton();
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   if (document.readyState === 'loading') {

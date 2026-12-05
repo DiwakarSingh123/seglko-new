@@ -37,31 +37,7 @@ function validateAadhar(raw) {
   return true;
 }
 
-function isNpfPopupVisible() {
-  const selectors = [
-    'iframe[src*="nopaperforms"]',
-    '.npfWidget-popup',
-    '.npfWidgetModal',
-    '[id*="npfWidget"][class*="modal"]',
-    '[class*="npf"][class*="modal"]',
-    '.modal.in',
-    '.modal.show',
-  ];
-  for (const sel of selectors) {
-    const nodes = document.querySelectorAll(sel);
-    for (const el of nodes) {
-      const style = window.getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      if (style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 50 && rect.height > 50) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
 export default function DegreeMarksheetBanner({ defaultInstitution = 'SEGLKO (Saroj Educational Group)' }) {
-  const [popupVisible, setPopupVisible] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -81,39 +57,9 @@ export default function DegreeMarksheetBanner({ defaultInstitution = 'SEGLKO (Sa
   });
 
   useEffect(() => {
-    let npfWasVisible = false;
-    let shown = false;
-
-    const showPopup = () => {
-      if (shown) return;
-      shown = true;
-      setPopupVisible(true);
-    };
-
-    const interval = setInterval(() => {
-      const visibleNow = isNpfPopupVisible();
-      if (visibleNow) {
-        npfWasVisible = true;
-      } else if (npfWasVisible && !visibleNow) {
-        // NoPaperForms popup just closed/disappeared
-        clearInterval(interval);
-        clearTimeout(fallbackTimer);
-        showPopup();
-      }
-    }, 400);
-
-    // Fallback if NoPaperForms doesn't open (e.g. blocked by adblocker)
-    const fallbackTimer = setTimeout(() => {
-      if (!npfWasVisible) {
-        clearInterval(interval);
-        showPopup();
-      }
-    }, 6000);
-
-    return () => {
-      clearInterval(interval);
-      clearTimeout(fallbackTimer);
-    };
+    const handleOpen = () => setModalOpen(true);
+    window.addEventListener('open-degree-modal', handleOpen);
+    return () => window.removeEventListener('open-degree-modal', handleOpen);
   }, []);
 
   const handleChange = (field, value) => {
@@ -184,41 +130,8 @@ export default function DegreeMarksheetBanner({ defaultInstitution = 'SEGLKO (Sa
     });
   };
 
-  const openApplicationForm = () => {
-    setPopupVisible(false);
-    setModalOpen(true);
-  };
-
   return (
     <>
-      {popupVisible && !modalOpen && (
-        <div style={styles.popupOverlay} onClick={() => setPopupVisible(false)}>
-          <div style={styles.popupCard} onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              aria-label="Close notification"
-              onClick={() => setPopupVisible(false)}
-              style={styles.popupClose}
-            >
-              ×
-            </button>
-            <div style={styles.popupBadge}>🎓 DEGREE &amp; MARKSHEET PORTAL</div>
-            <h3 style={styles.popupTitle}>Apply for Your Degree &amp; Marksheet</h3>
-            <p style={styles.popupDesc}>
-              Students &amp; Alumni can now apply online for their Degree Certificate and Marksheet delivery. Keep your <strong>Aadhar Card</strong> and <strong>Admission details</strong> ready for verification.
-            </p>
-            <div style={styles.popupActions}>
-              <button type="button" onClick={openApplicationForm} style={styles.popupApplyBtn}>
-                Apply Now →
-              </button>
-              <button type="button" onClick={() => setPopupVisible(false)} style={styles.popupLaterBtn}>
-                Later
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {modalOpen && (
         <div style={styles.overlay} onClick={resetAndClose}>
           <div style={styles.modal} onClick={(e) => e.stopPropagation()}>

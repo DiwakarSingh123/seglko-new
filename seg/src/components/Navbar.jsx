@@ -699,6 +699,31 @@ export default function Navbar() {
               </li>
             );
           })}
+          <li className="navbar__item navbar__mobile-item">
+            <button
+              type="button"
+              className="navbar__item-text"
+              style={{
+                background: '#1041c6',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '10px 16px',
+                margin: '10px 20px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                width: 'calc(100% - 40px)',
+                textAlign: 'center',
+              }}
+              onClick={() => {
+                setMobileOpen(false);
+                setMobileDropdown(null);
+                window.dispatchEvent(new Event('open-degree-modal'));
+              }}
+            >
+              Apply for Marksheet
+            </button>
+          </li>
         </ul>
       </div>
 
@@ -756,6 +781,28 @@ export default function Navbar() {
               )}
             </li>
           ))}
+          <li className="navbar__item" style={{ marginLeft: '6px' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveDropdown(null);
+                window.dispatchEvent(new Event('open-degree-modal'));
+              }}
+              style={{
+                background: '#1041c6',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '6px',
+                padding: '8px 14px',
+                fontSize: '13px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Apply for Marksheet
+            </button>
+          </li>
         </ul>
       </div>
 
