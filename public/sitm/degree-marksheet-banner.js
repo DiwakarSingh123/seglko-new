@@ -19,13 +19,15 @@
 
   var style = document.createElement('style');
   style.textContent = [
-    '#seg-deg-banner{background:linear-gradient(90deg,#0f2850 0%,#1041c6 55%,#0f2850 100%);color:#fff;padding:12px 48px 12px 16px;display:flex;align-items:center;justify-content:center;position:fixed;bottom:0;left:0;right:0;z-index:99990;font-family:"DM Sans","Outfit",Arial,sans-serif;border-top:3px solid #ffbe23;box-shadow:0 -4px 20px rgba(0,0,0,0.25);}',
-    '#seg-deg-banner-inner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;cursor:pointer;text-align:center;}',
-    '.seg-deg-badge{background:#ffbe23;color:#0f2850;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:0.5px;}',
-    '.seg-deg-text{font-size:14px;line-height:1.35;}',
-    '.seg-deg-btn{background:#ffbe23;color:#0f2850;border:none;border-radius:6px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}',
-    '#seg-deg-close-banner{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:#cbd5e1;font-size:20px;cursor:pointer;line-height:1;padding:4px 8px;}',
-    '#seg-deg-pill{position:fixed;bottom:20px;left:20px;z-index:9998;background:linear-gradient(135deg,#0f2850,#1041c6);color:#fff;border:2px solid #ffbe23;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(15,40,80,0.35);font-family:"DM Sans",Arial,sans-serif;display:none;}',
+    '#seg-deg-pop-overlay{position:fixed;inset:0;background:rgba(10,20,45,0.55);backdrop-filter:blur(3px);z-index:99995;display:none;align-items:center;justify-content:center;padding:16px;font-family:"DM Sans","Outfit",Arial,sans-serif;}',
+    '#seg-deg-pop-card{position:relative;background:linear-gradient(145deg,#0f2850 0%,#1041c6 100%);color:#fff;border-radius:16px;padding:28px 26px 24px;max-width:460px;width:100%;border:2px solid #ffbe23;box-shadow:0 24px 60px rgba(0,0,0,0.4);text-align:center;}',
+    '#seg-deg-pop-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:20px;width:30px;height:30px;border-radius:8px;cursor:pointer;line-height:1;}',
+    '.seg-deg-pbadge{display:inline-block;background:#ffbe23;color:#0f2850;font-size:11px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:0.6px;margin-bottom:12px;}',
+    '.seg-deg-ptitle{margin:0 0 10px;font-size:22px;font-weight:700;color:#fff;}',
+    '.seg-deg-pdesc{margin:0 0 20px;font-size:14px;line-height:1.55;color:#e2e8f0;}',
+    '.seg-deg-pactions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}',
+    '.seg-deg-papply{background:#ffbe23;color:#0f2850;border:none;border-radius:8px;padding:11px 22px;font-size:14px;font-weight:800;cursor:pointer;}',
+    '.seg-deg-plater{background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;}',
     '#seg-deg-overlay{position:fixed;inset:0;background:rgba(10,20,45,0.72);backdrop-filter:blur(4px);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;}',
     '#seg-deg-modal{background:#fff;border-radius:14px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.32);font-family:"DM Sans","Outfit",Arial,sans-serif;color:#1e293b;}',
     '.seg-deg-mhead{background:linear-gradient(135deg,#0f2850 0%,#1041c6 100%);color:#fff;padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;border-radius:14px 14px 0 0;}',
@@ -77,15 +79,18 @@
   var root = document.createElement('div');
   root.id = 'seg-deg-root';
   root.innerHTML = [
-    '<div id="seg-deg-banner">',
-    '  <div id="seg-deg-banner-inner">',
-    '    <span class="seg-deg-badge">NEW</span>',
-    '    <span class="seg-deg-text">🎓 <strong>Degree &amp; Marksheet Portal:</strong> Apply online for your Degree Certificate &amp; Marksheet doorstep delivery</span>',
-    '    <button type="button" class="seg-deg-btn" id="seg-deg-open-btn">Apply Now →</button>',
+    '<div id="seg-deg-pop-overlay">',
+    '  <div id="seg-deg-pop-card">',
+    '    <button type="button" id="seg-deg-pop-close" aria-label="Close notification">×</button>',
+    '    <div class="seg-deg-pbadge">🎓 DEGREE &amp; MARKSHEET PORTAL</div>',
+    '    <h3 class="seg-deg-ptitle">Apply for Your Degree &amp; Marksheet</h3>',
+    '    <p class="seg-deg-pdesc">Students &amp; Alumni can now apply online for their Degree Certificate and Marksheet delivery. Keep your <strong>Aadhar Card</strong> and <strong>Admission details</strong> ready for verification.</p>',
+    '    <div class="seg-deg-pactions">',
+    '      <button type="button" class="seg-deg-papply" id="seg-deg-pop-apply">Apply Now →</button>',
+    '      <button type="button" class="seg-deg-plater" id="seg-deg-pop-later">Later</button>',
+    '    </div>',
     '  </div>',
-    '  <button type="button" id="seg-deg-close-banner" aria-label="Close banner">×</button>',
     '</div>',
-    '<button type="button" id="seg-deg-pill">🎓 Apply for Degree &amp; Marksheet</button>',
     '<div id="seg-deg-overlay">',
     '  <div id="seg-deg-modal">',
     '    <div class="seg-deg-mhead">',
@@ -136,10 +141,10 @@
 
   function mount() {
     if (!document.body) return;
-    document.body.insertBefore(root, document.body.firstChild);
+    document.body.appendChild(root);
 
-    var banner = document.getElementById('seg-deg-banner');
-    var pill = document.getElementById('seg-deg-pill');
+    var popOverlay = document.getElementById('seg-deg-pop-overlay');
+    var popCard = document.getElementById('seg-deg-pop-card');
     var overlay = document.getElementById('seg-deg-overlay');
     var formEl = document.getElementById('seg-deg-form');
     var errEl = document.getElementById('seg-deg-err');
@@ -148,7 +153,14 @@
     var aadharInput = document.getElementById('seg-deg-aadhar');
     var submitBtn = document.getElementById('seg-deg-submit-btn');
 
+    function showNotification() {
+      popOverlay.style.display = 'flex';
+    }
+    function hideNotification() {
+      popOverlay.style.display = 'none';
+    }
     function openModal() {
+      hideNotification();
       overlay.style.display = 'flex';
     }
     function closeModal() {
@@ -159,16 +171,16 @@
       formEl.reset();
     }
 
-    document.getElementById('seg-deg-banner-inner').addEventListener('click', openModal);
-    document.getElementById('seg-deg-open-btn').addEventListener('click', function (e) {
+    document.getElementById('seg-deg-pop-apply').addEventListener('click', openModal);
+    document.getElementById('seg-deg-pop-close').addEventListener('click', hideNotification);
+    document.getElementById('seg-deg-pop-later').addEventListener('click', hideNotification);
+    popOverlay.addEventListener('click', function (e) {
+      if (e.target === popOverlay) hideNotification();
+    });
+    popCard.addEventListener('click', function (e) {
       e.stopPropagation();
-      openModal();
     });
-    document.getElementById('seg-deg-close-banner').addEventListener('click', function () {
-      banner.style.display = 'none';
-      pill.style.display = 'block';
-    });
-    pill.addEventListener('click', openModal);
+
     document.getElementById('seg-deg-mclose').addEventListener('click', closeModal);
     document.getElementById('seg-deg-cancel-btn').addEventListener('click', closeModal);
     document.getElementById('seg-deg-done-btn').addEventListener('click', closeModal);
@@ -233,6 +245,9 @@
           submitBtn.textContent = 'Submit Application';
         });
     });
+
+    // Show popup notification 1.5s after page load on SSITM / SITM
+    setTimeout(showNotification, 1500);
   }
 
   if (document.readyState === 'loading') {

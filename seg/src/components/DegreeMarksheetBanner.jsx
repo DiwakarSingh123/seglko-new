@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -37,8 +37,31 @@ function validateAadhar(raw) {
   return true;
 }
 
+function isNpfPopupVisible() {
+  const selectors = [
+    'iframe[src*="nopaperforms"]',
+    '.npfWidget-popup',
+    '.npfWidgetModal',
+    '[id*="npfWidget"][class*="modal"]',
+    '[class*="npf"][class*="modal"]',
+    '.modal.in',
+    '.modal.show',
+  ];
+  for (const sel of selectors) {
+    const nodes = document.querySelectorAll(sel);
+    for (const el of nodes) {
+      const style = window.getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      if (style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 50 && rect.height > 50) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 export default function DegreeMarksheetBanner({ defaultInstitution = 'SEGLKO (Saroj Educational Group)' }) {
-  const [bannerVisible, setBannerVisible] = useState(true);
+  const [popupVisible, setPopupVisible] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -56,6 +79,42 @@ export default function DegreeMarksheetBanner({ defaultInstitution = 'SEGLKO (Sa
     email: '',
     address: '',
   });
+
+  useEffect(() => {
+    let npfWasVisible = false;
+    let shown = false;
+
+    const showPopup = () => {
+      if (shown) return;
+      shown = true;
+      setPopupVisible(true);
+    };
+
+    const interval = setInterval(() => {
+      const visibleNow = isNpfPopupVisible();
+      if (visibleNow) {
+        npfWasVisible = true;
+      } else if (npfWasVisible && !visibleNow) {
+        // NoPaperForms popup just closed/disappeared
+        clearInterval(interval);
+        clearTimeout(fallbackTimer);
+        showPopup();
+      }
+    }, 400);
+
+    // Fallback if NoPaperForms doesn't open (e.g. blocked by adblocker)
+    const fallbackTimer = setTimeout(() => {
+      if (!npfWasVisible) {
+        clearInterval(interval);
+        showPopup();
+      }
+    }, 6000);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(fallbackTimer);
+    };
+  }, []);
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -125,43 +184,39 @@ export default function DegreeMarksheetBanner({ defaultInstitution = 'SEGLKO (Sa
     });
   };
 
+  const openApplicationForm = () => {
+    setPopupVisible(false);
+    setModalOpen(true);
+  };
+
   return (
     <>
-      {bannerVisible ? (
-        <div style={styles.banner}>
-          <div style={styles.bannerInner} onClick={() => setModalOpen(true)}>
-            <span style={styles.badge}>NEW</span>
-            <span style={styles.bannerText}>
-              🎓 <strong>Degree &amp; Marksheet Portal:</strong> Apply online for your Degree Certificate &amp; Marksheet doorstep delivery
-            </span>
+      {popupVisible && !modalOpen && (
+        <div style={styles.popupOverlay} onClick={() => setPopupVisible(false)}>
+          <div style={styles.popupCard} onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setModalOpen(true);
-              }}
-              style={styles.bannerBtn}
+              aria-label="Close notification"
+              onClick={() => setPopupVisible(false)}
+              style={styles.popupClose}
             >
-              Apply Now →
+              ×
             </button>
+            <div style={styles.popupBadge}>🎓 DEGREE &amp; MARKSHEET PORTAL</div>
+            <h3 style={styles.popupTitle}>Apply for Your Degree &amp; Marksheet</h3>
+            <p style={styles.popupDesc}>
+              Students &amp; Alumni can now apply online for their Degree Certificate and Marksheet delivery. Keep your <strong>Aadhar Card</strong> and <strong>Admission details</strong> ready for verification.
+            </p>
+            <div style={styles.popupActions}>
+              <button type="button" onClick={openApplicationForm} style={styles.popupApplyBtn}>
+                Apply Now →
+              </button>
+              <button type="button" onClick={() => setPopupVisible(false)} style={styles.popupLaterBtn}>
+                Later
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            aria-label="Close degree banner"
-            onClick={() => setBannerVisible(false)}
-            style={styles.closeBannerBtn}
-          >
-            ×
-          </button>
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          style={styles.floatingPill}
-        >
-          🎓 Apply for Degree &amp; Marksheet
-        </button>
       )}
 
       {modalOpen && (
@@ -356,83 +411,92 @@ export default function DegreeMarksheetBanner({ defaultInstitution = 'SEGLKO (Sa
 }
 
 const styles = {
-  banner: {
-    background: 'linear-gradient(90deg, #0f2850 0%, #1041c6 55%, #0f2850 100%)',
-    color: '#ffffff',
-    padding: '12px 48px 12px 16px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+  popupOverlay: {
     position: 'fixed',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    zIndex: 99990,
-    fontFamily: "'DM Sans', 'Outfit', Arial, sans-serif",
-    borderTop: '3px solid #ffbe23',
-    boxShadow: '0 -4px 20px rgba(0,0,0,0.25)',
-  },
-  bannerInner: {
+    inset: 0,
+    backgroundColor: 'rgba(10, 20, 45, 0.55)',
+    backdropFilter: 'blur(3px)',
+    zIndex: 99995,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    flexWrap: 'wrap',
-    gap: '10px',
-    cursor: 'pointer',
+    padding: '16px',
+    fontFamily: "'DM Sans', 'Outfit', Arial, sans-serif",
+  },
+  popupCard: {
+    position: 'relative',
+    background: 'linear-gradient(145deg, #0f2850 0%, #1041c6 100%)',
+    color: '#ffffff',
+    borderRadius: '16px',
+    padding: '28px 26px 24px',
+    maxWidth: '460px',
+    width: '100%',
+    border: '2px solid #ffbe23',
+    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.4)',
     textAlign: 'center',
   },
-  badge: {
+  popupClose: {
+    position: 'absolute',
+    top: '12px',
+    right: '12px',
+    background: 'rgba(255,255,255,0.15)',
+    border: 'none',
+    color: '#ffffff',
+    fontSize: '20px',
+    width: '30px',
+    height: '30px',
+    borderRadius: '8px',
+    cursor: 'pointer',
+    lineHeight: 1,
+  },
+  popupBadge: {
+    display: 'inline-block',
     background: '#ffbe23',
     color: '#0f2850',
     fontSize: '11px',
     fontWeight: '800',
-    padding: '2px 8px',
+    padding: '4px 12px',
     borderRadius: '999px',
-    letterSpacing: '0.5px',
+    letterSpacing: '0.6px',
+    marginBottom: '12px',
   },
-  bannerText: {
+  popupTitle: {
+    margin: '0 0 10px',
+    fontSize: '22px',
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  popupDesc: {
+    margin: '0 0 20px',
     fontSize: '14px',
-    lineHeight: '1.35',
+    lineHeight: '1.55',
+    color: '#e2e8f0',
   },
-  bannerBtn: {
+  popupActions: {
+    display: 'flex',
+    gap: '10px',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+  },
+  popupApplyBtn: {
     background: '#ffbe23',
     color: '#0f2850',
     border: 'none',
-    borderRadius: '6px',
-    padding: '6px 14px',
-    fontSize: '13px',
-    fontWeight: '700',
+    borderRadius: '8px',
+    padding: '11px 22px',
+    fontSize: '14px',
+    fontWeight: '800',
     cursor: 'pointer',
-    whiteSpace: 'nowrap',
   },
-  closeBannerBtn: {
-    position: 'absolute',
-    right: '12px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    background: 'transparent',
-    border: 'none',
-    color: '#cbd5e1',
-    fontSize: '20px',
-    cursor: 'pointer',
-    lineHeight: 1,
-    padding: '4px 8px',
-  },
-  floatingPill: {
-    position: 'fixed',
-    bottom: '20px',
-    left: '20px',
-    zIndex: 9998,
-    background: 'linear-gradient(135deg, #0f2850, #1041c6)',
+  popupLaterBtn: {
+    background: 'rgba(255,255,255,0.12)',
     color: '#ffffff',
-    border: '2px solid #ffbe23',
-    borderRadius: '999px',
-    padding: '10px 18px',
-    fontSize: '13px',
-    fontWeight: '700',
+    border: '1px solid rgba(255,255,255,0.28)',
+    borderRadius: '8px',
+    padding: '11px 18px',
+    fontSize: '14px',
+    fontWeight: '600',
     cursor: 'pointer',
-    boxShadow: '0 8px 24px rgba(15, 40, 80, 0.35)',
-    fontFamily: "'DM Sans', Arial, sans-serif",
   },
   overlay: {
     position: 'fixed',
