@@ -213,6 +213,22 @@ const studentApplicationSchema = new mongoose.Schema({
   paymentAmount: String,
 }, { timestamps: true });
 
+// ── Degree & Marksheet Request ─────────────────────────────
+const degreeRequestSchema = new mongoose.Schema({
+  requestId: String,
+  name: { type: String, required: true },
+  email: String,
+  phone: String,
+  address: { type: String, required: true },
+  admissionYear: { type: String, required: true },
+  course: { type: String, required: true },
+  branch: { type: String, required: true },
+  aadharNumber: { type: String, required: true },
+  documentType: { type: String, default: 'Both Degree & Marksheet' },
+  institution: { type: String, default: 'SEGLKO' },
+  status: { type: String, default: 'Pending' },
+}, { timestamps: true });
+
 // Export models (prevent re-compilation in Next.js hot reload)
 export const Placement = mongoose.models.Placement || mongoose.model('Placement', placementSchema);
 export const Happening = mongoose.models.Happening || mongoose.model('Happening', happeningSchema);
@@ -229,3 +245,4 @@ export const Settings = mongoose.models.Settings || mongoose.model('Settings', s
 export const AdminAuth = mongoose.models.AdminAuth || mongoose.model('AdminAuth', adminAuthSchema);
 export const StudentApplication = mongoose.models.StudentApplication || mongoose.model('StudentApplication', studentApplicationSchema);
 export const JobOpening = mongoose.models.JobOpening || mongoose.model('JobOpening', jobOpeningSchema);
+export const DegreeRequest = mongoose.models.DegreeRequest || mongoose.model('DegreeRequest', degreeRequestSchema);

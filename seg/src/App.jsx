@@ -35,6 +35,7 @@ import SocialMediaPage from './pages/SocialMediaPage'
 import Footer from './components/Footer'
 import Chatbot from './components/Chatbot'
 import NoPaperPopup from './components/NoPaperPopup'
+import DegreeMarksheetBanner from './components/DegreeMarksheetBanner'
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -57,6 +58,7 @@ function App() {
     <Router>
       <ScrollToTop />
       <Suspense fallback={<div style={{minHeight:'100vh'}} />}>
+      <DegreeMarksheetBanner />
       <TopBar />
       <Navbar />
       <Routes>

@@ -34,6 +34,7 @@ const nav = [
     section: "MANAGEMENT",
     items: [
       { label: "Applications", icon: "assignment", href: "/dashboard/applications" },
+      { label: "Degree & Marksheet", icon: "workspace_premium", href: "/dashboard/degree-requests" },
     ],
   },
   {
