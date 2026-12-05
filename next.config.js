@@ -14,9 +14,9 @@ const nextConfig = {
       { source: '/scl/assets/:path*',  destination: '/scl/assets/:path*'  },
       { source: '/scp/assets/:path*',  destination: '/scp/assets/:path*'  },
       { source: '/lip/assets/:path*',  destination: '/lip/assets/:path*'  },
-      // Serve static files (favicon, images, pdfs etc)
-      { source: '/ssitm/:file((?!index\.html).+\.(?:png|jpg|jpeg|svg|ico|pdf|webp|gif|txt|xml|json))', destination: '/ssitm/:file' },
-      { source: '/sitm/:file((?!index\.html).+\.(?:png|jpg|jpeg|svg|ico|pdf|webp|gif|txt|xml|json))',  destination: '/sitm/:file'  },
+      // Serve static files (favicon, images, pdfs, js etc)
+      { source: '/ssitm/:file((?!index\.html).+\.(?:png|jpg|jpeg|svg|ico|pdf|webp|gif|txt|xml|json|js))', destination: '/ssitm/:file' },
+      { source: '/sitm/:file((?!index\.html).+\.(?:png|jpg|jpeg|svg|ico|pdf|webp|gif|txt|xml|json|js))',  destination: '/sitm/:file'  },
       { source: '/scep/:file((?!index\.html).+\.(?:png|jpg|jpeg|svg|ico|pdf|webp|gif|txt|xml|json))', destination: '/scep/:file' },
       { source: '/scl/:file((?!index\.html).+\.(?:png|jpg|jpeg|svg|ico|pdf|webp|gif|txt|xml|json))',  destination: '/scl/:file'  },
       { source: '/scp/:file((?!index\.html).+\.(?:png|jpg|jpeg|svg|ico|pdf|webp|gif|txt|xml|json))',  destination: '/scp/:file'  },

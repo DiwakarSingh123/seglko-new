@@ -19,7 +19,7 @@
 
   var style = document.createElement('style');
   style.textContent = [
-    '#seg-deg-banner{background:linear-gradient(90deg,#0f2850 0%,#1041c6 55%,#0f2850 100%);color:#fff;padding:10px 44px 10px 16px;display:flex;align-items:center;justify-content:center;position:relative;z-index:9998;font-family:"DM Sans","Outfit",Arial,sans-serif;border-bottom:2px solid #ffbe23;box-shadow:0 2px 10px rgba(0,0,0,0.18);}',
+    '#seg-deg-banner{background:linear-gradient(90deg,#0f2850 0%,#1041c6 55%,#0f2850 100%);color:#fff;padding:12px 48px 12px 16px;display:flex;align-items:center;justify-content:center;position:fixed;bottom:0;left:0;right:0;z-index:99990;font-family:"DM Sans","Outfit",Arial,sans-serif;border-top:3px solid #ffbe23;box-shadow:0 -4px 20px rgba(0,0,0,0.25);}',
     '#seg-deg-banner-inner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;cursor:pointer;text-align:center;}',
     '.seg-deg-badge{background:#ffbe23;color:#0f2850;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:0.5px;}',
     '.seg-deg-text{font-size:14px;line-height:1.35;}',

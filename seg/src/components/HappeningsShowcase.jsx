@@ -197,90 +197,6 @@ const announcementStats = [
   },
 ];
 
-const AdScriptBanner = () => {
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const existing = containerRef.current.querySelector('script[src*="profitableratecpmnetwork"]');
-    if (existing) return;
-
-    const script = document.createElement('script');
-    script.type = 'text/javascript';
-    script.src = 'https://pl31584952.profitableratecpmnetwork.com/12/43/ae/1243aead08d0066918f6f86a2f04aace.js';
-    script.async = true;
-    containerRef.current.appendChild(script);
-
-    return () => {
-      if (containerRef.current) {
-        containerRef.current.innerHTML = '';
-      }
-    };
-  }, []);
-
-  return (
-    <div
-      ref={containerRef}
-      className="ad-banner-slot"
-      style={{
-        width: '100%',
-        minHeight: '90px',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    />
-  );
-};
-
-const AdHighRevenueBanner = () => {
-  const bannerRef = useRef(null);
-
-  useEffect(() => {
-    if (!bannerRef.current) return;
-    if (bannerRef.current.querySelector('iframe') || bannerRef.current.querySelector('script')) return;
-
-    const confScript = document.createElement('script');
-    confScript.type = 'text/javascript';
-    confScript.text = `
-      atOptions = {
-        'key' : 'e93df10eb258c67a460e377aecd5a03d',
-        'format' : 'iframe',
-        'height' : 60,
-        'width' : 468,
-        'params' : {}
-      };
-    `;
-
-    const invokeScript = document.createElement('script');
-    invokeScript.type = 'text/javascript';
-    invokeScript.src = 'https://www.highrevenueformat.com/e93df10eb258c67a460e377aecd5a03d/invoke.js';
-
-    bannerRef.current.appendChild(confScript);
-    bannerRef.current.appendChild(invokeScript);
-
-    return () => {
-      if (bannerRef.current) {
-        bannerRef.current.innerHTML = '';
-      }
-    };
-  }, []);
-
-  return (
-    <div
-      ref={bannerRef}
-      className="ad-high-revenue-slot"
-      style={{
-        width: '100%',
-        minHeight: '60px',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    />
-  );
-};
-
 export default function HappeningsShowcase() {
   const [apiEvents, setApiEvents] = useState([]);
   const [apiAnnouncements, setApiAnnouncements] = useState([]);
@@ -465,11 +381,6 @@ export default function HappeningsShowcase() {
               </article>
             ))}
           </div>
-        </section>
-
-        <section className="happenings-showcase__cta-section" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.5rem', width: '100%', margin: '2.5rem 0' }}>
-          <AdScriptBanner />
-          <AdHighRevenueBanner />
         </section>
       </div>
     </section>
