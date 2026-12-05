@@ -169,17 +169,30 @@
         if (openModalFn) openModalFn();
       });
 
-      // Insert after contactLink (or its wrapper div/li if wrapped)
+      // Insert after contactLink's direct child inside its list/nav container
       var targetNode = contactLink;
-      if (contactLink.parentElement && contactLink.parentElement !== nav &&
-          (contactLink.parentElement.tagName === 'DIV' || contactLink.parentElement.tagName === 'LI')) {
-        targetNode = contactLink.parentElement;
+      while (
+        targetNode.parentElement &&
+        targetNode.parentElement !== nav &&
+        targetNode.parentElement.tagName !== 'UL'
+      ) {
+        targetNode = targetNode.parentElement;
+      }
+
+      var insertItem = btn;
+      if (targetNode.tagName === 'LI') {
+        var li = document.createElement('li');
+        li.className = 'relative';
+        li.style.display = 'flex';
+        li.style.alignItems = 'center';
+        li.appendChild(btn);
+        insertItem = li;
       }
 
       if (targetNode.parentElement) {
-        targetNode.parentElement.insertBefore(btn, targetNode.nextSibling);
+        targetNode.parentElement.insertBefore(insertItem, targetNode.nextSibling);
       } else {
-        nav.appendChild(btn);
+        nav.appendChild(insertItem);
       }
     }
   }
@@ -289,6 +302,8 @@
 
     // Inject navbar button immediately and observe React DOM changes (e.g. mobile menu open)
     injectNavbarButton();
+    setTimeout(injectNavbarButton, 500);
+    setTimeout(injectNavbarButton, 1500);
     if (window.MutationObserver) {
       var obs = new MutationObserver(function () {
         injectNavbarButton();
