@@ -8,7 +8,7 @@
   var path = (window.location.pathname || '').toLowerCase();
   var host = (window.location.hostname || '').toLowerCase();
   var isSsitm = path.indexOf('/ssitm') !== -1 || host.indexOf('ssitm') !== -1 || defaultInstitution.indexOf('SSITM') !== -1;
-  var isSitm = path.indexOf('/sitm') !== -1 || host.indexOf('sitm') !== -1 || defaultInstitution.indexOf('SITM') !== -1;
+  var isSitm = !isSsitm && (path.indexOf('/sitm') !== -1 || host.indexOf('sitm') !== -1 || defaultInstitution.indexOf('SITM') !== -1);
 
   if (!defaultInstitution) {
     if (isSsitm) {
