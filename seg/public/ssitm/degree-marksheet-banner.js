@@ -132,7 +132,7 @@
     var navs = document.querySelectorAll('header nav, nav');
     for (var i = 0; i < navs.length; i++) {
       var nav = navs[i];
-      if (!nav || nav.querySelector('.seg-nav-marksheet-btn')) continue;
+      if (!nav) continue;
 
       // Shift SITM navbar to the right side to adjust for the extra button
       if (isSitm) {
@@ -146,53 +146,54 @@
         }
       }
 
-      // Find the Contact / Contact Us link inside this nav
+      // Find ALL Contact / Contact Us links inside this nav (desktop + mobile)
       var links = nav.querySelectorAll('a');
-      var contactLink = null;
       for (var j = 0; j < links.length; j++) {
-        var href = (links[j].getAttribute('href') || '').toLowerCase();
-        var txt = (links[j].textContent || '').trim().toLowerCase();
-        if (href.indexOf('contact') !== -1 || txt === 'contact' || txt === 'contact us' || txt === 'contacts') {
-          contactLink = links[j];
+        var link = links[j];
+        var href = (link.getAttribute('href') || '').toLowerCase();
+        var txt = (link.textContent || '').trim().toLowerCase();
+        if (href.indexOf('contact') === -1 && txt !== 'contact' && txt !== 'contact us' && txt !== 'contacts') {
+          continue;
         }
-      }
 
-      if (!contactLink) continue;
+        // Walk up to the direct child of nav or UL
+        var targetNode = link;
+        while (
+          targetNode.parentElement &&
+          targetNode.parentElement !== nav &&
+          targetNode.parentElement.tagName !== 'UL'
+        ) {
+          targetNode = targetNode.parentElement;
+        }
 
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = 'Apply for Marksheet';
-      btn.className = 'seg-nav-marksheet-btn' + (isSsitm ? ' seg-nav-marksheet-btn--ssitm' : '');
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (openModalFn) openModalFn();
-      });
+        var container = targetNode.parentElement || nav;
+        if (container.querySelector('.seg-nav-marksheet-btn')) continue;
 
-      // Insert after contactLink's direct child inside its list/nav container
-      var targetNode = contactLink;
-      while (
-        targetNode.parentElement &&
-        targetNode.parentElement !== nav &&
-        targetNode.parentElement.tagName !== 'UL'
-      ) {
-        targetNode = targetNode.parentElement;
-      }
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Apply for Marksheet';
+        btn.className = 'seg-nav-marksheet-btn' + (isSsitm ? ' seg-nav-marksheet-btn--ssitm' : '');
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (openModalFn) openModalFn();
+        });
 
-      var insertItem = btn;
-      if (targetNode.tagName === 'LI') {
-        var li = document.createElement('li');
-        li.className = 'relative';
-        li.style.display = 'flex';
-        li.style.alignItems = 'center';
-        li.appendChild(btn);
-        insertItem = li;
-      }
+        var insertItem = btn;
+        if (targetNode.tagName === 'LI') {
+          var li = document.createElement('li');
+          li.className = 'relative';
+          li.style.display = 'flex';
+          li.style.alignItems = 'center';
+          li.appendChild(btn);
+          insertItem = li;
+        }
 
-      if (targetNode.parentElement) {
-        targetNode.parentElement.insertBefore(insertItem, targetNode.nextSibling);
-      } else {
-        nav.appendChild(insertItem);
+        if (targetNode.parentElement) {
+          targetNode.parentElement.insertBefore(insertItem, targetNode.nextSibling);
+        } else {
+          nav.appendChild(insertItem);
+        }
       }
     }
   }
